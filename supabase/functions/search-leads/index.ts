@@ -2,6 +2,7 @@ import { seatingIndustryTerms, isSeatingIndustrySegment, matchesSeatingIndustryN
 import { resolveLitoralSul } from "../_shared/litoral-sul.ts";
 import { isSaoPauloCity, validSaoPauloZone, matchesSaoPauloZone } from '../_shared/sao-paulo-zones.ts';
 import { barSearchTerms, isBarSegment, matchesBarName, passesBarSegment, deduplicateBars } from "../_shared/bar-segment.ts";
+import { representativeSearchTerms, isRepresentativeSegment, matchesRepresentativeName, passesRepresentativeSegment } from "../_shared/representatives-segment.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -247,6 +248,7 @@ function generateSearchTerms(segment: string): string[] {
 
     // ===== BARES =====
     'bares': barSearchTerms,
+    'representantes': representativeSearchTerms,
 
     // ===== SUPERMERCADOS E MERCADOS =====
     'supermercados': ['supermercado', 'supermercados', 'rede de supermercados', 'supermarket', 'rede supermercadista', 'compre bem', 'bom preco', 'bom preço'],
@@ -2528,7 +2530,7 @@ serve(async (req) => {
         }
 
         console.log(`🌆 Metro "${seg}": ${bestResults.length} leads | ${metroCities.length} cidades × ${termChunks.length} blocos | ${metroErrors} falhas | ${Date.now() - FUNCTION_START}ms`);
-        return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesBarSegment);
+        return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment);
       }
 
 
@@ -2823,7 +2825,7 @@ serve(async (req) => {
       }
 
       console.log(`📊 Segment "${seg}": ${bestResults.length} total results`);
-      return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesBarSegment);
+      return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment);
     }
 
     if (!usedCityNameScan) {
@@ -2915,7 +2917,7 @@ serve(async (req) => {
 
     const buildQuickLeads = (companies: any[]) => {
       // Remove lixo óbvio ANTES do cap, para não desperdiçar as 3k vagas
-      companies = deduplicateBars(companies.filter(passesZone).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesQuickNegative));
+      companies = deduplicateBars(companies.filter(passesZone).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment).filter(passesQuickNegative));
       // Cap input to avoid CPU time exceeded on transformation
       const capped = companies.length > 3_000 ? companies.slice(0, 3_000) : companies;
       // Quick phone filter
@@ -2987,7 +2989,7 @@ serve(async (req) => {
 
 
     // Segment-specific name qualification precedes dedup and every later fallback.
-    allCompanies = deduplicateBars(allCompanies.filter(passesZone).filter(passesSeatingIndustry).filter(passesBarSegment));
+    allCompanies = deduplicateBars(allCompanies.filter(passesZone).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment));
 
     // ===== FILTER: valid phone required (check both telefone_1 and telefone_2) =====
     allCompanies = allCompanies.filter(c => isPhoneValid(c.telefone_1) || isPhoneValid(c.telefone_2));
@@ -3954,6 +3956,7 @@ serve(async (req) => {
       // termos relevantes ao segmento.
       allCompanies = allCompanies.filter(c => {
         if (isBarSegment(c._segment || '')) return matchesBarName(c);
+        if (isRepresentativeSegment(c._segment || '')) return matchesRepresentativeName(c);
         // Agropecuária: já validada pelo scoring pipeline (CNAE + descrição + nome + negativos)
         if (c._agroScored) return true;
         // Seating requires its product AND manufacturing name, even for CNAE candidates.

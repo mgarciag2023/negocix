@@ -1,5 +1,9 @@
 # Seating industry search
 
+## Representatives in company search
+- [x] Add the segment with shared retrieval synonyms and strict name qualification in normal and partial responses.
+- [x] 35 regression tests passed; deployed search and monitoring; signed-in Caxias do Sul/RS search displayed 1,328 results, all name-qualified with valid phone format and within the selected city.
+
 ## São Paulo zones
 - [x] Add conditional zone selector in client searches and shared municipality/neighborhood filtering in normal and partial paths; eight tests passed and signed-in Zona Leste search returned 279 leads.
 

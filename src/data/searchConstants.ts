@@ -1,4 +1,5 @@
 export const customerTypes = [
+  "Representantes",
   // Alimentação - Restaurantes e similares
   "Restaurantes",
   "Pizzarias",

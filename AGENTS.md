@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Keep company-search representative terms and name qualification in a shared segment module, filtering normal and partial candidates before deduplication so generic commerce or CNAE alone cannot qualify a representative.
+
 - Share São Paulo zone classification between the search form and server; qualify by known district/neighborhood and exact municipality before deduplication in normal and partial paths, never guessing unknown zones.
 
 - Route company-directory searches through the authenticated `search-companies` edge function before restricting direct table reads; keep unrestricted company-search RPCs service-role-only so they cannot bypass that restriction. The access migration must succeed before switching the page to this function.
