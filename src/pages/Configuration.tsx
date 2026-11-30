@@ -149,15 +149,6 @@ const Configuration = () => {
       region = city || state || "";
     }
     
-    if (!products) {
-      toast({
-        title: "Informe os produtos que você vende",
-        description: "Preencha o campo de produtos para que possamos encontrar os melhores leads.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (searchMode === "segment" && selectedCustomers.length === 0) {
       toast({
         title: "Selecione pelo menos um tipo de cliente",
@@ -279,7 +270,7 @@ const Configuration = () => {
                 {/* Products */}
                 <div>
                   <Label htmlFor="products" className="text-base font-semibold" translate="no">
-                    Produtos específicos que vendo: *
+                    Produtos específicos que vendo (opcional):
                   </Label>
                     <Input
                       id="products"
