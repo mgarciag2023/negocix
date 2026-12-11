@@ -6,6 +6,10 @@ import {
   matchesToiletPaperIndustryName,
   passesToiletPaperIndustry,
   toiletPaperIndustryTerms,
+  getToiletPaperVerification,
+  hasValidToiletPaperPhone,
+  verifiedToiletPaperManufacturers,
+  verifiedToiletPaperCnpjs,
 } from './toilet-paper-industry';
 
 describe('Indústrias de Papel Higiênico', () => {
@@ -37,6 +41,7 @@ describe('Indústrias de Papel Higiênico', () => {
   test('uses specific manufacturing CNAE only with the exact product in the name', () => {
     expect(matchesToiletPaperIndustry({
       razao_social: 'LIDER PAPEL HIGIENICO LTDA',
+      cnpj: '17.013.735/0001-52',
       cnae_principal: '1742799',
     })).toBe(true);
     expect(matchesToiletPaperIndustry({ razao_social: 'PAPEL HIGIENICO CENTRAL LTDA', cnae_principal: '3101200' })).toBe(false);
@@ -79,5 +84,37 @@ describe('Indústrias de Papel Higiênico', () => {
   test('product detection requires both paper and hygienic words', () => {
     expect(hasToiletPaperProductName({ razao_social: 'PAPEL HIGIENICO PADRAO' })).toBe(true);
     expect(hasToiletPaperProductName({ razao_social: 'HIGIENE E PAPEL LTDA' })).toBe(false);
+  });
+
+  test('accepts reviewed brand factories even when the legal name omits toilet paper', () => {
+    const mili = { razao_social: 'MILI S/A', cnpj: '78.908.266/0001-24', cnae_principal: '1742701' };
+    expect(getToiletPaperVerification(mili)?.company).toBe('Mili — Curitiba');
+    expect(matchesToiletPaperIndustry(mili)).toBe(true);
+    expect(matchesToiletPaperIndustry({ ...mili, cnpj: '00.000.000/0001-00' })).toBe(false);
+  });
+
+  test('requires manufacturing CNAE for unreviewed companies with explicit names', () => {
+    expect(matchesToiletPaperIndustry({ razao_social: 'INDUSTRIA DE PAPEL HIGIENICO LTDA', cnae_principal: '1742799' })).toBe(true);
+    expect(matchesToiletPaperIndustry({ razao_social: 'INDUSTRIA DE PAPEL HIGIENICO LTDA', cnae_principal: '4649408' })).toBe(false);
+  });
+
+  test('rejects incomplete phone numbers even for reviewed manufacturers', () => {
+    expect(hasValidToiletPaperPhone('(0051)0488-1466')).toBe(false);
+    expect(hasValidToiletPaperPhone('(51)4848-700')).toBe(false);
+    expect(hasValidToiletPaperPhone('(51)3484-8742')).toBe(true);
+    const company = { _segment: 'Indústrias de Papel Higiênico', razao_social: 'ASTORIA PAPEIS LTDA', cnpj: '90.792.797/0001-08', telefone_1: '(0051)0488-1466' };
+    expect(passesToiletPaperIndustry(company)).toBe(false);
+    expect(passesToiletPaperIndustry({ ...company, telefone_2: '(51)3484-8742' })).toBe(true);
+  });
+
+  test('keeps 46 unique reviewed CNPJs across all three southern states with evidence links', () => {
+    expect(verifiedToiletPaperManufacturers).toHaveLength(46);
+    expect(new Set(verifiedToiletPaperCnpjs).size).toBe(46);
+    expect(new Set(verifiedToiletPaperManufacturers.map(item => item.state))).toEqual(new Set(['PR', 'SC', 'RS']));
+    for (const item of verifiedToiletPaperManufacturers) {
+      expect(item.cnpj).toMatch(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/);
+      expect(item.evidence.length).toBeGreaterThan(20);
+      expect(item.source.startsWith('https://')).toBe(true);
+    }
   });
 });

@@ -14,4 +14,4 @@
 
 - Keep seating-industry candidate terms and name qualification in the shared seating-industry module, used before deduplication and by both normal and partial search paths, so manufacturing relevance cannot diverge by response path.
 - Do not use broad furniture CNAEs to bypass seating-industry name qualification; require the approved product scope plus manufacturing evidence in business names because classifications alone cannot establish relevance.
-- Keep toilet-paper candidate terms and qualification in the shared toilet-paper-industry module; require the exact product in business names plus manufacturing evidence before deduplication in normal, city-scan and partial paths, and never let generic paper, tissue, hygiene, disposable or CNAE terms qualify a manufacturer alone.
+- Keep toilet-paper candidate terms, qualification and reviewed CNPJ registry in the shared toilet-paper-industry module; fetch verified CNPJs directly and filter normal, city-scan and partial paths before deduplication, requiring exact product/manufacturing evidence or an individually reviewed manufacturer source, never generic CNAE alone.

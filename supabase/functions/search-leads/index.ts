@@ -3,7 +3,7 @@ import { resolveLitoralSul } from "../_shared/litoral-sul.ts";
 import { isSaoPauloCity, validSaoPauloZone, matchesSaoPauloZone } from '../_shared/sao-paulo-zones.ts';
 import { barSearchTerms, isBarSegment, matchesBarName, passesBarSegment, deduplicateBars } from "../_shared/bar-segment.ts";
 import { representativeSearchTerms, isRepresentativeSegment, matchesRepresentativeName, passesRepresentativeSegment } from "../_shared/representatives-segment.ts";
-import { toiletPaperIndustryTerms, isToiletPaperIndustrySegment, matchesToiletPaperIndustry, passesToiletPaperIndustry } from "../_shared/toilet-paper-industry.ts";
+import { toiletPaperIndustryTerms, isToiletPaperIndustrySegment, matchesToiletPaperIndustry, passesToiletPaperIndustry, verifiedToiletPaperCnpjs, hasValidToiletPaperPhone } from "../_shared/toilet-paper-industry.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -2166,7 +2166,7 @@ serve(async (req) => {
       const seenC = new Set<string>();
       const dedup = filtered.filter((c: any) => { if (!c.cnpj) return true; if (seenC.has(c.cnpj)) return false; seenC.add(c.cnpj); return true; });
       const leads = dedup.map((c: any, index: number) => {
-        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
+        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperIndustrySegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
         const pv = validatePhone(phone1);
         const nfRaw = (c.nome_fantasia || '').trim();
         const rawName = !nfRaw ? (c.razao_social || 'Empresa') : nfRaw;
@@ -2856,6 +2856,39 @@ serve(async (req) => {
       }
     }
 
+    // Reviewed manufacturers are fetched by indexed CNPJ, so brand-name factories
+    // are included without a broad CNAE scan or accepting lookalike companies.
+    const toiletPaperSegment = segments.find((s: string) => isToiletPaperIndustrySegment(s));
+    if (toiletPaperSegment) {
+      try {
+        let verifiedQuery = adminClient
+          .from('companies')
+          .select('*')
+          .in('cnpj', verifiedToiletPaperCnpjs)
+          .eq('situacao_cadastral', 'ATIVA');
+        if (state) verifiedQuery = verifiedQuery.eq('estado', state);
+        if (metroCities && metroCities.length > 0) verifiedQuery = verifiedQuery.in('cidade', metroCities);
+        else if (city) verifiedQuery = verifiedQuery.eq('cidade', city);
+        if (bizType === 'matriz' || bizType === 'filial') {
+          verifiedQuery = verifiedQuery.eq('matriz_filial', bizType === 'matriz' ? 'MATRIZ' : 'FILIAL');
+        }
+        const { data: verifiedCompanies, error: verifiedError } = await verifiedQuery;
+        if (verifiedError) {
+          console.warn(`⚠️ Verified toilet-paper CNPJs failed: ${verifiedError.message}`);
+        } else {
+          const seenCompanyIds = new Set(allCompanies.map((c: any) => c.id));
+          for (const company of verifiedCompanies || []) {
+            if (seenCompanyIds.has(company.id)) continue;
+            seenCompanyIds.add(company.id);
+            allCompanies.push({ ...company, _segment: toiletPaperSegment, _toiletPaperVerified: true });
+          }
+          console.log(`🧻 Verified toilet-paper manufacturers added: ${verifiedCompanies?.length || 0}`);
+        }
+      } catch (error) {
+        console.warn('⚠️ Verified toilet-paper lookup failed:', (error as Error).message);
+      }
+    }
+
     console.log(`📊 Total raw companies: ${allCompanies.length} (capped at ${MAX_TOTAL_RAW}) (elapsed: ${Date.now() - FUNCTION_START}ms)`);
 
     // ===== EMERGENCY EARLY RETURN: if near timeout, return what we have =====
@@ -2930,7 +2963,7 @@ serve(async (req) => {
       filtered = filtered.filter(c => { if (!c.cnpj) return true; if (seen.has(c.cnpj)) return false; seen.add(c.cnpj); return true; });
       // Transform to lead format
       return filtered.map((c: any, index: number) => {
-        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
+        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperIndustrySegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
         const phoneValidation = validatePhone(phone1);
         const nfRaw = (c.nome_fantasia || '').trim();
         const isWeirdName = !nfRaw || /^\*+$/.test(nfRaw) || /^[^a-zA-Z0-9À-ÿ\s]{2,}/.test(nfRaw) || !/[a-zA-ZÀ-ÿ]{2,}/.test(nfRaw);
@@ -4031,7 +4064,7 @@ serve(async (req) => {
     });
 
     let leads = allCompanies.map((c: any, index: number) => {
-      const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
+      const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperIndustrySegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
       const phoneValidation = validatePhone(phone1);
       // Format name: use razao_social if nome_fantasia is weird, too short, or too generic
       const nfRaw = (c.nome_fantasia || '').trim();

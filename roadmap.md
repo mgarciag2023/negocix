@@ -3,6 +3,8 @@
 ## Toilet paper industry search
 - [x] Add the dedicated segment with exact-product retrieval and manufacturing qualification across normal, city-scan and partial results.
 - [x] 65 regression tests passed; search/monitoring functions deployed; signed-in RS search returned five active manufacturers, all name-qualified with valid phone format and no browser errors.
+- [x] Expanded PR/SC/RS with 46 individually sourced manufacturer CNPJs and direct indexed retrieval, excluding unverified paper businesses and incomplete phones.
+- [x] 69 regressions passed; deployed and verified separate signed-in searches: PR 12, SC 12 and RS 19 results, all source-reviewed, active, state-correct and strictly phone-valid, with no browser errors.
 
 ## Representatives in company search
 - [x] Add the segment with shared retrieval synonyms and strict name qualification in normal and partial responses.
