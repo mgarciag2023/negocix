@@ -13,6 +13,12 @@ export const toiletPaperIndustryTerms = Array.from(new Set([
   'conversora de papel higienico', 'conversora de papel higiênico',
   'beneficiamento de papel higienico',
   'papel higienico institucional', 'papel higiênico institucional',
+  'fornecedor de papel higienico', 'fornecedora de papel higienico',
+  'fornecedores de papel higienico', 'fornecimento de papel higienico',
+  'distribuidor de papel higienico', 'distribuidora de papel higienico',
+  'distribuidores de papel higienico', 'distribuidoras de papel higienico',
+  'atacadista de papel higienico', 'papel higienico atacado',
+  'revenda de papel higienico', 'revendedor de papel higienico',
   'bobina de papel higienico', 'bobinas de papel higienico',
 ]));
 
@@ -77,9 +83,45 @@ export const verifiedToiletPaperManufacturers: VerifiedToiletPaperManufacturer[]
   { cnpj: '17.742.932/0001-02', company: 'Pop Leve / R.P.Z.', state: 'RS', evidence: 'Nome fantasia de papéis higiênicos e fabricação de papel.', source: 'https://www.diariocidade.com/rs/coxilha/guia/pop-leve-papeis-higienicos-17742932000102/' },
 ];
 
-export const verifiedToiletPaperCnpjs = verifiedToiletPaperManufacturers.map(item => item.cnpj);
+export type VerifiedToiletPaperSupplier = {
+  cnpj: string;
+  company: string;
+  state: 'PR' | 'SC' | 'RS';
+  evidence: string;
+  source: string;
+};
 
-const verifiedByDigits = new Map(verifiedToiletPaperManufacturers.map(item => [item.cnpj.replace(/\D/g, ''), item]));
+// Suppliers are admitted only when a public source explicitly lists toilet paper
+// and the CNPJ, address or phone can be matched to the registered company.
+export const verifiedToiletPaperSuppliers: VerifiedToiletPaperSupplier[] = [
+  { cnpj: '83.240.028/0006-38', company: 'Copapel — São José dos Pinhais', state: 'PR', evidence: 'Unidade paranaense que comercializa papel higiênico para empresas.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '83.240.028/0008-08', company: 'Copapel — Arapongas', state: 'PR', evidence: 'Unidade de Arapongas que comercializa papel higiênico para empresas.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '77.840.809/0001-56', company: 'Danny Mix', state: 'PR', evidence: 'Distribuidora de Palotina que fornece papel higiênico no atacado.', source: 'https://dannymix.com.br/distribuidora' },
+  { cnpj: '49.547.438/0001-83', company: 'Ellolimp', state: 'PR', evidence: 'Divisão de distribuição com fornecimento de papel higiênico rolão.', source: 'https://www.ellolimp.com.br/solucoesb2b' },
+  { cnpj: '38.597.422/0001-69', company: 'Águia Produtos Higiênicos', state: 'PR', evidence: 'Fornecedora de Curitiba com papel higiênico em seu portfólio.', source: 'https://aguiaprohigi.com.br/' },
+  { cnpj: '17.988.102/0001-60', company: 'New Clean — Foz do Iguaçu', state: 'PR', evidence: 'Distribuidora que declara fornecer papel higiênico em Foz do Iguaçu.', source: 'https://newcleanfoz.com.br/' },
+
+  { cnpj: '83.240.028/0005-57', company: 'Copapel — Palhoça', state: 'SC', evidence: 'Unidade de Palhoça que comercializa papel higiênico para empresas.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '83.240.028/0001-23', company: 'Copapel — Joinville matriz', state: 'SC', evidence: 'Matriz e centro de distribuição com papel higiênico no catálogo.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '83.240.028/0002-04', company: 'Copapel — Blumenau', state: 'SC', evidence: 'Unidade de Blumenau que comercializa papel higiênico para empresas.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '83.240.028/0011-03', company: 'Copapel — Joinville', state: 'SC', evidence: 'Unidade de Joinville vinculada à distribuidora com papel higiênico no catálogo.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '83.240.028/0007-19', company: 'Copapel — Chapecó', state: 'SC', evidence: 'Unidade de Chapecó que comercializa papel higiênico para empresas.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '83.240.028/0009-80', company: 'Copapel — Joinville loja', state: 'SC', evidence: 'Loja de Joinville vinculada à distribuidora com papel higiênico no catálogo.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '49.943.240/0001-19', company: 'Pack Distribuidora', state: 'SC', evidence: 'Distribuidora de Blumenau que fornece papel higiênico para empresas.', source: 'https://lp.packdistribuidora.com.br/' },
+
+  { cnpj: '83.240.028/0010-14', company: 'Copapel — Porto Alegre', state: 'RS', evidence: 'Unidade de Porto Alegre que comercializa papel higiênico para empresas.', source: 'https://copapel.com.br/faq-produtos' },
+  { cnpj: '58.993.543/0001-37', company: 'Personall Distribuidora', state: 'RS', evidence: 'Distribuidora de Novo Hamburgo especializada no fornecimento de papel higiênico.', source: 'https://www.personalldistribuidora.com.br/sobre' },
+  { cnpj: '37.950.777/0001-27', company: 'Integral Suprimentos / IPS Log', state: 'RS', evidence: 'Distribuidora com papel higiênico na linha de descartáveis.', source: 'https://ipslog.com/' },
+  { cnpj: '07.169.701/0001-06', company: 'Supriflex', state: 'RS', evidence: 'Distribuidora de Porto Alegre com papel higiênico entre seus suprimentos.', source: 'https://linkedin.com/company/supriflex-suprimentos-para-higiene-e-limpeza' },
+  { cnpj: '28.592.835/0001-05', company: 'Centropel', state: 'RS', evidence: 'Fornecedora de Porto Alegre com categoria própria de papel higiênico.', source: 'https://centropel.com.br/' },
+  { cnpj: '05.804.684/0001-06', company: 'POA Distribuidora', state: 'RS', evidence: 'Distribuidora de Cachoeirinha com papéis higiênicos à venda para empresas.', source: 'https://poadistribuidora.com.br/' },
+  { cnpj: '07.072.095/0001-06', company: 'JL Doro', state: 'RS', evidence: 'Distribuidora de Passo Fundo com papel higiênico rolão no catálogo.', source: 'https://www.jldoro.com.br/produtos/441/papel-higienico-rolao' },
+];
+
+export const verifiedToiletPaperCnpjs = [...verifiedToiletPaperManufacturers, ...verifiedToiletPaperSuppliers].map(item => item.cnpj);
+
+const verifiedManufacturerByDigits = new Map(verifiedToiletPaperManufacturers.map(item => [item.cnpj.replace(/\D/g, ''), item]));
+const verifiedByDigits = new Map([...verifiedToiletPaperManufacturers, ...verifiedToiletPaperSuppliers].map(item => [item.cnpj.replace(/\D/g, ''), item]));
 
 const normalize = (value: string) => value.normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
@@ -89,6 +131,7 @@ const normalize = (value: string) => value.normalize('NFD')
 
 const productPattern = /\bpape(?:l|is)\s+higienic(?:o|os)\b/;
 const manufacturingPattern = /\b(?:industrias?|industrial|fabricas?|fabricantes?|fabricacao|manufatura|producao|conversao|conversoras?|transformacao|beneficiamento)\b/;
+const supplierPattern = /\b(?:distribuidoras?|distribuidores|distribuicao|fornecedors?|fornecedoras?|fornecedores|fornecimento|atacadistas?|atacado|revendedoras?|revendedores|revenda)\b/;
 const nonManufacturerPattern = /\b(?:sindicatos?|sindical|associac(?:ao|oes)|federac(?:ao|oes)|conselhos?|igrejas?)\b/;
 const hygienePaperManufacturingCnaes = new Set(['1742700', '1742799']);
 
@@ -115,17 +158,28 @@ export function matchesToiletPaperIndustryName(company: ToiletPaperCompany): boo
   return manufacturingPattern.test(name);
 }
 
-export function getToiletPaperVerification(company: ToiletPaperCompany): VerifiedToiletPaperManufacturer | undefined {
+export function matchesToiletPaperSupplierName(company: ToiletPaperCompany): boolean {
+  if (!hasToiletPaperProductName(company)) return false;
+  const name = normalize(`${company.nome_fantasia || ''} ${company.razao_social || ''}`);
+  return supplierPattern.test(name);
+}
+
+export function getToiletPaperVerification(company: ToiletPaperCompany): VerifiedToiletPaperManufacturer | VerifiedToiletPaperSupplier | undefined {
   return verifiedByDigits.get(String(company.cnpj || '').replace(/\D/g, ''));
 }
 
-// Reviewed CNPJs can qualify brands whose registered names do not spell the product.
-// Other companies need the exact product, manufacturing evidence and a manufacturing CNAE.
+// Reviewed manufacturers can qualify brands whose registered names omit the product.
 export function matchesToiletPaperIndustry(company: ToiletPaperCompany): boolean {
-  if (getToiletPaperVerification(company)) return true;
+  if (verifiedManufacturerByDigits.has(String(company.cnpj || '').replace(/\D/g, ''))) return true;
   if (!matchesToiletPaperIndustryName(company)) return false;
   const cnae = String(company.cnae_principal || '').replace(/\D/g, '');
   return hygienePaperManufacturingCnaes.has(cnae);
+}
+
+// Manufacturers, suppliers and distributors share exact-product qualification;
+// a generic hygiene or paper CNAE never qualifies an unreviewed company alone.
+export function matchesToiletPaperBusiness(company: ToiletPaperCompany): boolean {
+  return Boolean(getToiletPaperVerification(company)) || matchesToiletPaperIndustry(company) || matchesToiletPaperSupplierName(company);
 }
 
 export function hasValidToiletPaperPhone(phone: string | null | undefined): boolean {
@@ -136,6 +190,6 @@ export function hasValidToiletPaperPhone(phone: string | null | undefined): bool
 }
 
 export function passesToiletPaperIndustry(company: ToiletPaperCompany & { telefone_1?: string | null; telefone_2?: string | null }): boolean {
-  return !isToiletPaperIndustrySegment(company._segment || '') || (matchesToiletPaperIndustry(company) &&
+  return !isToiletPaperIndustrySegment(company._segment || '') || (matchesToiletPaperBusiness(company) &&
     (hasValidToiletPaperPhone(company.telefone_1) || hasValidToiletPaperPhone(company.telefone_2)));
 }

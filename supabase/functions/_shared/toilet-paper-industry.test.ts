@@ -3,12 +3,15 @@ import {
   hasToiletPaperProductName,
   isToiletPaperIndustrySegment,
   matchesToiletPaperIndustry,
+  matchesToiletPaperBusiness,
+  matchesToiletPaperSupplierName,
   matchesToiletPaperIndustryName,
   passesToiletPaperIndustry,
   toiletPaperIndustryTerms,
   getToiletPaperVerification,
   hasValidToiletPaperPhone,
   verifiedToiletPaperManufacturers,
+  verifiedToiletPaperSuppliers,
   verifiedToiletPaperCnpjs,
 } from './toilet-paper-industry';
 
@@ -48,10 +51,25 @@ describe('Indústrias de Papel Higiênico', () => {
     expect(matchesToiletPaperIndustry({ razao_social: 'LIDER PAPEIS LTDA', cnae_principal: '1742799' })).toBe(false);
   });
 
-  test('rejects sellers, distributors and representatives without production evidence', () => {
+  test('keeps manufacturers distinct from suppliers and representatives', () => {
     expect(matchesToiletPaperIndustry({ razao_social: 'LOJA DE PAPEL HIGIENICO LTDA' })).toBe(false);
     expect(matchesToiletPaperIndustry({ razao_social: 'DISTRIBUIDORA DE PAPEL HIGIENICO LTDA', cnae_principal: '4649408' })).toBe(false);
-    expect(matchesToiletPaperIndustry({ razao_social: 'REPRESENTACAO DE PAPEL HIGIENICO LTDA' })).toBe(false);
+    expect(matchesToiletPaperBusiness({ razao_social: 'REPRESENTACAO DE PAPEL HIGIENICO LTDA' })).toBe(false);
+  });
+
+  test('accepts exact-product suppliers, distributors and wholesalers without requiring factory CNAE', () => {
+    expect(matchesToiletPaperSupplierName({ razao_social: 'DISTRIBUIDORA DE PAPEL HIGIENICO LTDA' })).toBe(true);
+    expect(matchesToiletPaperBusiness({ razao_social: 'FORNECEDOR DE PAPÉIS HIGIÊNICOS LTDA', cnae_principal: '4649408' })).toBe(true);
+    expect(matchesToiletPaperBusiness({ razao_social: 'PAPEL HIGIENICO ATACADO LTDA' })).toBe(true);
+    expect(matchesToiletPaperBusiness({ razao_social: 'LOJA DE PAPEL HIGIENICO LTDA' })).toBe(false);
+    expect(matchesToiletPaperBusiness({ razao_social: 'DISTRIBUIDORA DE PAPEL TOALHA LTDA' })).toBe(false);
+  });
+
+  test('accepts a reviewed distributor whose legal name omits the product', () => {
+    const company = { razao_social: '58.993.543 ANDRE JARDEL DE PAULA', cnpj: '58.993.543/0001-37' };
+    expect(getToiletPaperVerification(company)?.company).toBe('Personall Distribuidora');
+    expect(matchesToiletPaperBusiness(company)).toBe(true);
+    expect(matchesToiletPaperIndustry(company)).toBe(false);
   });
 
   test('rejects generic paper, hygiene and disposable businesses', () => {
@@ -75,6 +93,9 @@ describe('Indústrias de Papel Higiênico', () => {
     expect(toiletPaperIndustryTerms).toContain('papel higienico');
     expect(toiletPaperIndustryTerms).toContain('papéis higiênicos');
     expect(toiletPaperIndustryTerms).toContain('conversora de papel higienico');
+    expect(toiletPaperIndustryTerms).toContain('fornecedor de papel higienico');
+    expect(toiletPaperIndustryTerms).toContain('distribuidora de papel higienico');
+    expect(toiletPaperIndustryTerms).toContain('papel higienico atacado');
     expect(toiletPaperIndustryTerms).not.toContain('papel');
     expect(toiletPaperIndustryTerms).not.toContain('higiene');
     expect(toiletPaperIndustryTerms).not.toContain('tissue');
@@ -107,11 +128,13 @@ describe('Indústrias de Papel Higiênico', () => {
     expect(passesToiletPaperIndustry({ ...company, telefone_2: '(51)3484-8742' })).toBe(true);
   });
 
-  test('keeps 46 unique reviewed CNPJs across all three southern states with evidence links', () => {
+  test('keeps 66 unique reviewed CNPJs across all three southern states with evidence links', () => {
     expect(verifiedToiletPaperManufacturers).toHaveLength(46);
-    expect(new Set(verifiedToiletPaperCnpjs).size).toBe(46);
-    expect(new Set(verifiedToiletPaperManufacturers.map(item => item.state))).toEqual(new Set(['PR', 'SC', 'RS']));
-    for (const item of verifiedToiletPaperManufacturers) {
+    expect(verifiedToiletPaperSuppliers).toHaveLength(20);
+    expect(verifiedToiletPaperCnpjs).toHaveLength(66);
+    expect(new Set(verifiedToiletPaperCnpjs).size).toBe(66);
+    expect(new Set([...verifiedToiletPaperManufacturers, ...verifiedToiletPaperSuppliers].map(item => item.state))).toEqual(new Set(['PR', 'SC', 'RS']));
+    for (const item of [...verifiedToiletPaperManufacturers, ...verifiedToiletPaperSuppliers]) {
       expect(item.cnpj).toMatch(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/);
       expect(item.evidence.length).toBeGreaterThan(20);
       expect(item.source.startsWith('https://')).toBe(true);

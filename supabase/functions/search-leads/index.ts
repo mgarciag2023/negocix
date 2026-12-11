@@ -3,7 +3,7 @@ import { resolveLitoralSul } from "../_shared/litoral-sul.ts";
 import { isSaoPauloCity, validSaoPauloZone, matchesSaoPauloZone } from '../_shared/sao-paulo-zones.ts';
 import { barSearchTerms, isBarSegment, matchesBarName, passesBarSegment, deduplicateBars } from "../_shared/bar-segment.ts";
 import { representativeSearchTerms, isRepresentativeSegment, matchesRepresentativeName, passesRepresentativeSegment } from "../_shared/representatives-segment.ts";
-import { toiletPaperIndustryTerms, isToiletPaperIndustrySegment, matchesToiletPaperIndustry, passesToiletPaperIndustry, verifiedToiletPaperCnpjs, hasValidToiletPaperPhone } from "../_shared/toilet-paper-industry.ts";
+import { toiletPaperIndustryTerms, isToiletPaperIndustrySegment, matchesToiletPaperBusiness, passesToiletPaperIndustry, verifiedToiletPaperCnpjs, hasValidToiletPaperPhone, getToiletPaperVerification } from "../_shared/toilet-paper-industry.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -2384,7 +2384,7 @@ serve(async (req) => {
           const nameText = normalizeTerm([c.nome_fantasia, c.razao_social].filter(Boolean).join(' '));
           if (!nameText) continue;
           const hit = segmentTerms.find(({ segment: candidateSegment, terms }: { segment: string; terms: string[] }) =>
-            (isBarSegment(candidateSegment) ? matchesBarName(c) : terms.some(t => nameText.includes(t))) && (!isSeatingIndustrySegment(candidateSegment) || matchesSeatingIndustryName(c)) && (!isToiletPaperIndustrySegment(candidateSegment) || matchesToiletPaperIndustry(c)));
+            (isBarSegment(candidateSegment) ? matchesBarName(c) : terms.some(t => nameText.includes(t))) && (!isSeatingIndustrySegment(candidateSegment) || matchesSeatingIndustryName(c)) && (!isToiletPaperIndustrySegment(candidateSegment) || matchesToiletPaperBusiness(c)));
           if (!hit) continue;
           seenIds.add(c.id);
           matched.push({ ...c, _segment: hit.segment });
@@ -2880,7 +2880,7 @@ serve(async (req) => {
           for (const company of verifiedCompanies || []) {
             if (seenCompanyIds.has(company.id)) continue;
             seenCompanyIds.add(company.id);
-            allCompanies.push({ ...company, _segment: toiletPaperSegment, _toiletPaperVerified: true });
+            allCompanies.push({ ...company, _segment: toiletPaperSegment, _toiletPaperVerified: true, _verifiedDisplayName: getToiletPaperVerification(company)?.company });
           }
           console.log(`🧻 Verified toilet-paper manufacturers added: ${verifiedCompanies?.length || 0}`);
         }
@@ -2968,7 +2968,7 @@ serve(async (req) => {
         const nfRaw = (c.nome_fantasia || '').trim();
         const isWeirdName = !nfRaw || /^\*+$/.test(nfRaw) || /^[^a-zA-Z0-9À-ÿ\s]{2,}/.test(nfRaw) || !/[a-zA-ZÀ-ÿ]{2,}/.test(nfRaw);
         const hasRazaoSocial = c.razao_social && c.razao_social.trim().length > 3;
-        let rawName = isWeirdName ? (c.razao_social || 'Empresa') : nfRaw;
+        let rawName = isWeirdName && c._verifiedDisplayName ? c._verifiedDisplayName : isWeirdName ? (c.razao_social || 'Empresa') : nfRaw;
         const name = rawName.replace(/[^\s]+/g, (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
         const addressParts = [c.endereco, c.bairro, c.cidade, c.estado, c.cep].filter(Boolean);
         const address = addressParts.map((p: string) => p.replace(/[^\s]+/g, (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(', ');
@@ -3329,7 +3329,7 @@ serve(async (req) => {
         //    These are individuals whose surname matches a search term (e.g. surname "Tinta")
         const isCpfName = /^\d{2}\.\d{3}\.\d{3}\s/.test((c.nome_fantasia || '').trim()) || 
                           /^\d{2}\.\d{3}\.\d{3}\s/.test((c.razao_social || '').trim());
-        if (isCpfName) return false;
+        if (isCpfName && !c._toiletPaperVerified) return false;
 
         // 2. For TINTAS segment: exclude non-paint businesses
         if (seg.includes('tinta')) {
@@ -3547,7 +3547,7 @@ serve(async (req) => {
         console.log(`⚠️ Distributor strict zeroed results — relaxing to indicator-only`);
         allCompanies = distSnapshot.filter(c => {
           if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
           if (c._viaCnae) return true;
           const seg = (c._segment || '').toLowerCase();
           if (!seg.includes('distribuidor') && !seg.includes('distribuidora')) return true;
@@ -3620,7 +3620,7 @@ serve(async (req) => {
       const indSnapshot = allCompanies;
       allCompanies = allCompanies.filter(c => {
         if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
         if (c._viaCnae) return true;
         const seg = (c._segment || '').toLowerCase();
         const isIndustrySeg = seg.includes('industria') || seg.includes('indústria') || seg.includes('fabrica') || seg.includes('fábrica');
@@ -3650,7 +3650,7 @@ serve(async (req) => {
         console.log(`⚠️ Industry strict zeroed results — relaxing to indicator-only`);
         allCompanies = indSnapshot.filter(c => {
           if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
           if (c._viaCnae) return true;
           const seg = (c._segment || '').toLowerCase();
           const isIndustrySeg = seg.includes('industria') || seg.includes('indústria') || seg.includes('fabrica') || seg.includes('fábrica');
@@ -4000,7 +4000,7 @@ serve(async (req) => {
         if (c._agroScored) return true;
         // Seating requires its product AND manufacturing name, even for CNAE candidates.
         if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
         // Results found via official CNAE code always pass relevance filter
         if (c._viaCnae) return true;
 
@@ -4072,7 +4072,7 @@ serve(async (req) => {
       const isWeirdName = !nfRaw || /^\*+$/.test(nfRaw) || /^[^a-zA-Z0-9À-ÿ\s]{2,}/.test(nfRaw) || /[@#*]{2,}/.test(nfRaw) || !/[a-zA-ZÀ-ÿ]{2,}/.test(nfRaw);
       const isTooShort = nfRaw.length < 5 || (nfWords.length === 1 && nfRaw.length < 8);
       const hasRazaoSocial = c.razao_social && c.razao_social.trim().length > 3;
-      let rawName = (isWeirdName || (isTooShort && hasRazaoSocial)) ? (c.razao_social || 'Empresa') : nfRaw;
+      let rawName = (isWeirdName || (isTooShort && hasRazaoSocial)) && c._verifiedDisplayName ? c._verifiedDisplayName : (isWeirdName || (isTooShort && hasRazaoSocial)) ? (c.razao_social || 'Empresa') : nfRaw;
       // Convert from ALL CAPS to Title Case
       const name = rawName.replace(/[^\s]+/g, (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
       const addressParts = [c.endereco, c.bairro, c.cidade, c.estado, c.cep].filter(Boolean);
