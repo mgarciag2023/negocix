@@ -1,8 +1,8 @@
 # Seating industry search
 
 ## Toilet paper industry search
-- [ ] Add the dedicated segment with exact-product retrieval and manufacturing qualification across normal, city-scan and partial results.
-- [ ] Run regression tests, deploy search/monitoring functions and verify a real signed-in search contains only qualified manufacturers.
+- [x] Add the dedicated segment with exact-product retrieval and manufacturing qualification across normal, city-scan and partial results.
+- [x] 65 regression tests passed; search/monitoring functions deployed; signed-in RS search returned five active manufacturers, all name-qualified with valid phone format and no browser errors.
 
 ## Representatives in company search
 - [x] Add the segment with shared retrieval synonyms and strict name qualification in normal and partial responses.
