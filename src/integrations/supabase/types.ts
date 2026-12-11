@@ -20,19 +20,20 @@ export type Database = {
           created_at: string
           expires_at: string
           id: string
-          results: Json
+          results: NonNullable<Json>
           results_count: number
-          search_config: Json
+          search_config: NonNullable<Json>
           search_type: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           created_at?: string
           expires_at?: string
           id?: string
-          results?: Json
+          results?: NonNullable<Json>
           results_count?: number
-          search_config?: Json
+          search_config?: NonNullable<Json>
           search_type?: string
         }
         Update: {
@@ -40,9 +41,9 @@ export type Database = {
           created_at?: string
           expires_at?: string
           id?: string
-          results?: Json
+          results?: NonNullable<Json>
           results_count?: number
-          search_config?: Json
+          search_config?: NonNullable<Json>
           search_type?: string
         }
         Relationships: []
@@ -81,6 +82,7 @@ export type Database = {
           telefone_1: string | null
           telefone_2: string | null
         }
+        ComputedFields: never
         Insert: {
           bairro?: string | null
           capital_social?: number | null
@@ -160,6 +162,7 @@ export type Database = {
           phone: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -196,6 +199,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_at?: string | null
           blocked_reason?: string | null
@@ -240,6 +244,7 @@ export type Database = {
           user_id: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           cities?: string[]
           created_at?: string
@@ -292,6 +297,7 @@ export type Database = {
           website: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           cities?: string[]
           company_name: string
@@ -363,6 +369,7 @@ export type Database = {
           user_id: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address: string
           category: string
@@ -439,6 +446,7 @@ export type Database = {
           segment_label: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -473,17 +481,18 @@ export type Database = {
           id: string
           results: Json | null
           results_count: number | null
-          search_config: Json
+          search_config: NonNullable<Json>
           search_type: string
           user_email: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           results?: Json | null
           results_count?: number | null
-          search_config?: Json
+          search_config?: NonNullable<Json>
           search_type?: string
           user_email: string
           user_id: string
@@ -493,7 +502,7 @@ export type Database = {
           id?: string
           results?: Json | null
           results_count?: number | null
-          search_config?: Json
+          search_config?: NonNullable<Json>
           search_type?: string
           user_email?: string
           user_id?: string
@@ -513,6 +522,7 @@ export type Database = {
           segment_key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alert_type: string
           created_at?: string
@@ -550,6 +560,7 @@ export type Database = {
           segment_key: string
           term: string | null
         }
+        ComputedFields: never
         Insert: {
           change_type: string
           changed_by?: string | null
@@ -583,6 +594,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           added_terms?: string[]
           created_at?: string
@@ -625,6 +637,7 @@ export type Database = {
           updated_at: string
           zero_result_searches: number
         }
+        ComputedFields: never
         Insert: {
           alerts_count?: number
           avg_relevance?: number
@@ -678,6 +691,7 @@ export type Database = {
           suggestion_type: string
           term: string
         }
+        ComputedFields: never
         Insert: {
           decided_at?: string | null
           decided_by?: string | null
@@ -713,6 +727,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string
@@ -740,6 +755,7 @@ export type Database = {
           results_count: number | null
           search_config: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id?: string | null
@@ -767,6 +783,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -792,6 +809,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -814,6 +832,7 @@ export type Database = {
           seen_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           place_id: string
@@ -846,6 +865,7 @@ export type Database = {
           user_id: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           cities?: string[] | null
           created_at?: string | null
@@ -1064,7 +1084,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       unaccent: { Args: { "": string }; Returns: string }
     }
