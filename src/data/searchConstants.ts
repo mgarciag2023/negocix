@@ -154,6 +154,7 @@ export const customerTypes = [
   "Indústrias de Fertilizantes",
   "Indústrias de Ração Animal",
   "Indústrias de Produtos de Limpeza",
+  "Indústrias de Papel Higiênico",
   "Indústrias de Papel Higiênico e Descartáveis",
   "Indústrias Gráficas",
   "Indústrias de Componentes Eletrônicos",

@@ -3,6 +3,7 @@ import { resolveLitoralSul } from "../_shared/litoral-sul.ts";
 import { isSaoPauloCity, validSaoPauloZone, matchesSaoPauloZone } from '../_shared/sao-paulo-zones.ts';
 import { barSearchTerms, isBarSegment, matchesBarName, passesBarSegment, deduplicateBars } from "../_shared/bar-segment.ts";
 import { representativeSearchTerms, isRepresentativeSegment, matchesRepresentativeName, passesRepresentativeSegment } from "../_shared/representatives-segment.ts";
+import { toiletPaperIndustryTerms, isToiletPaperIndustrySegment, matchesToiletPaperIndustry, passesToiletPaperIndustry } from "../_shared/toilet-paper-industry.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -605,6 +606,8 @@ function generateSearchTerms(segment: string): string[] {
     'indústrias de vidro': ['industria de vidro', 'indústria de vidro', 'industrias de vidro', 'indústrias de vidro', 'fabrica de vidro', 'fábrica de vidro', 'fabrica de vidros', 'fábrica de vidros', 'industria vidreira', 'indústria vidreira', 'producao de vidros', 'produção de vidros', 'fabricante de vidro', 'fabricante de vidros', 'industria de cristal', 'indústria de cristal', 'cristaleria industrial', 'industria de vidro plano', 'indústria de vidro plano', 'industria de vidro temperado', 'indústria de vidro temperado', 'industria de vidro laminado', 'indústria de vidro laminado', 'industria de embalagem de vidro', 'indústria de embalagem de vidro', 'fabrica de garrafas de vidro', 'fábrica de garrafas de vidro', 'fabrica de potes de vidro', 'fábrica de potes de vidro', 'industria de vidro automotivo', 'indústria de vidro automotivo', 'industria de espelhos', 'indústria de espelhos', 'industria de vidro float', 'indústria de vidro float', 'beneficiamento de vidros', 'fabrica de cristais', 'fábrica de cristais'],
     'indústrias de cerâmica': ['industria de ceramica', 'indústria de cerâmica', 'fabrica de ceramica', 'fábrica de cerâmica', 'ceramica', 'cerâmica', 'porcelana', 'industria de porcelana', 'indústria de porcelana', 'fabricante de ceramica', 'industria de revestimentos ceramicos', 'indústria de revestimentos cerâmicos', 'industria de pisos ceramicos', 'industria de azulejos', 'indústria de azulejos', 'fabrica de telhas ceramicas', 'fábrica de telhas cerâmicas', 'industria de tijolos ceramicos', 'industria de blocos ceramicos', 'indústria de blocos cerâmicos', 'olaria', 'olaria industrial', 'industria de louca sanitaria', 'indústria de louça sanitária', 'fabrica de louca', 'industria de louca de mesa', 'industria de utensilios ceramicos', 'industria de ceramica artistica', 'industria de porcelanato', 'indústria de porcelanato', 'fabrica de pisos', 'industria de telhas', 'industria de manilhas', 'industria de ceramica vermelha', 'indústria de cerâmica vermelha', 'industria de ceramica branca', 'industria de ceramica industrial', 'industria de ceramica tecnica', 'industria de refratarios', 'indústria de refratários'],
     'indústrias de fertilizantes': ['industria de fertilizantes', 'indústria de fertilizantes', 'industrias de fertilizantes', 'indústrias de fertilizantes', 'fabrica de fertilizantes', 'fábrica de fertilizantes', 'fabricante de fertilizantes', 'producao de fertilizantes', 'produção de fertilizantes', 'industria de adubos', 'indústria de adubos', 'fabrica de adubos', 'fábrica de adubos', 'fertilizantes minerais', 'fertilizantes organicos', 'fertilizantes orgânicos', 'fertilizantes nitrogenados', 'fertilizantes fosfatados', 'fertilizantes potassicos', 'fertilizantes potássicos', 'fertilizantes npk', 'industria de npk', 'misturadora de fertilizantes', 'industria fertilizante agricola', 'indústria fertilizante agrícola', 'industria de corretivos', 'indústria de corretivos', 'industria de calcario agricola', 'indústria de calcário agrícola', 'producao de adubo organico', 'industria de fertilizantes especiais', 'industria de fertilizantes foliares', 'industria de inoculantes', 'industria de bioestimulantes'],
+    'indústrias de papel higiênico': toiletPaperIndustryTerms,
+    'industrias de papel higienico': toiletPaperIndustryTerms,
     'indústrias de papel higiênico e descartáveis': ['industria de papel higienico', 'indústria de papel higiênico', 'fabrica de papel higienico', 'fábrica de papel higiênico', 'papel higienico', 'papel higiênico', 'industria de descartaveis', 'indústria de descartáveis', 'fabrica de descartaveis', 'fábrica de descartáveis', 'fabricante de papel higienico', 'fabricante de descartaveis', 'industria de guardanapos', 'fabrica de guardanapos', 'industria de papel toalha', 'indústria de papel toalha', 'fabrica de papel toalha', 'industria de lencos de papel', 'indústria de lenços de papel', 'industria de fraldas', 'indústria de fraldas', 'fabrica de fraldas', 'industria de absorventes', 'fabrica de absorventes', 'industria de copos descartaveis', 'indústria de copos descartáveis', 'industria de pratos descartaveis', 'industria de talheres descartaveis', 'industria de canudos descartaveis', 'industria de copos plasticos descartaveis', 'industria de embalagens descartaveis food service', 'industria de papel interfolha', 'industria de bobinas de papel toalha', 'industria de papel toalha institucional', 'industria de papel higienico institucional', 'industria tissue', 'indústria tissue', 'industria de papel sulfite', 'industria de papel kraft', 'fabrica de toucas descartaveis', 'fabrica de luvas descartaveis', 'industria de protetores descartaveis', 'industria de mascaras descartaveis', 'indústria de máscaras descartáveis'],
     'indústrias de mineração': ['industria de mineracao', 'indústria de mineração', 'mineradora', 'mineradoras', 'empresa de mineracao', 'empresa de mineração', 'exploracao mineral', 'exploração mineral', 'extracao mineral', 'extração mineral', 'mineracao de ferro', 'mineração de ferro', 'mineracao de ouro', 'mineração de ouro', 'mineracao de cobre', 'mineracao de bauxita', 'mineracao de niobio', 'mineração de nióbio', 'mineracao de manganes', 'mineração de manganês', 'mineracao de zinco', 'mineracao de niquel', 'mineracao de prata', 'mineracao de calcario', 'mineração de calcário', 'mineracao de cromo', 'beneficiamento mineral', 'industria mineral', 'indústria mineral', 'industria extrativa mineral', 'indústria extrativa mineral', 'garimpo', 'pedreira', 'pedreiras', 'britador', 'britadores', 'britagem', 'industria de britagem', 'indústria de britagem', 'industria de areia', 'indústria de areia', 'extracao de areia', 'extracao de cascalho', 'industria de minerios', 'indústria de minérios', 'beneficiadora de minerios', 'industria de processamento mineral', 'industria de pelotizacao', 'pelotizacao de ferro', 'industria de fundicao mineral', 'lavra mineral', 'planta de beneficiamento mineral', 'industria de granitos e pedras', 'industria de calcario', 'indústria de calcário', 'mineradora de carvão'],
     'indústrias sucroalcooleiras': ['industria sucroalcooleira', 'indústria sucroalcooleira', 'industrias sucroalcooleiras', 'indústrias sucroalcooleiras', 'usina de acucar', 'usina de açúcar', 'usina sucroalcooleira', 'usinas sucroalcooleiras', 'usina de etanol', 'usina de alcool', 'usina de álcool', 'industria de etanol', 'indústria de etanol', 'industria de acucar', 'indústria de açúcar', 'industria de cana', 'indústria de cana', 'agroindustria sucroalcooleira', 'agroindústria sucroalcooleira', 'industria sucroenergetica', 'indústria sucroenergética', 'usina de bioetanol', 'usina de cogeracao', 'usina de cogeração', 'industria de melaco', 'industria de melaço', 'industria de bagaco de cana', 'indústria de bagaço de cana', 'destilaria de etanol', 'destilaria de alcool', 'destilaria de álcool', 'industria canavieira', 'indústria canavieira', 'beneficiamento de cana', 'industria de derivados da cana', 'industria de leveduras', 'industria de vinhaca', 'indústria de vinhaça', 'usina cogeradora', 'industria de biomassa de cana', 'complexo sucroalcooleiro', 'grupo sucroalcooleiro', 'industria sucro-alcooleira', 'industria de acucar refinado', 'industria de acucar cristal', 'industria de acucar mascavo industrial', 'industria de acucar demerara', 'industria de etanol hidratado', 'industria de etanol anidro'],
@@ -2381,7 +2384,7 @@ serve(async (req) => {
           const nameText = normalizeTerm([c.nome_fantasia, c.razao_social].filter(Boolean).join(' '));
           if (!nameText) continue;
           const hit = segmentTerms.find(({ segment: candidateSegment, terms }: { segment: string; terms: string[] }) =>
-            (isBarSegment(candidateSegment) ? matchesBarName(c) : terms.some(t => nameText.includes(t))) && (!isSeatingIndustrySegment(candidateSegment) || matchesSeatingIndustryName(c)));
+            (isBarSegment(candidateSegment) ? matchesBarName(c) : terms.some(t => nameText.includes(t))) && (!isSeatingIndustrySegment(candidateSegment) || matchesSeatingIndustryName(c)) && (!isToiletPaperIndustrySegment(candidateSegment) || matchesToiletPaperIndustry(c)));
           if (!hit) continue;
           seenIds.add(c.id);
           matched.push({ ...c, _segment: hit.segment });
@@ -2530,7 +2533,7 @@ serve(async (req) => {
         }
 
         console.log(`🌆 Metro "${seg}": ${bestResults.length} leads | ${metroCities.length} cidades × ${termChunks.length} blocos | ${metroErrors} falhas | ${Date.now() - FUNCTION_START}ms`);
-        return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment);
+        return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesToiletPaperIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment);
       }
 
 
@@ -2716,7 +2719,7 @@ serve(async (req) => {
       // ===== CNAE-BASED SEARCH (paralelo ao tsquery) =====
       // Para nichos onde o nome da empresa não contém a palavra-chave (ex: DAJU LTDA),
       // buscamos diretamente por CNAEs oficiais. Esses resultados pulam o filtro de relevância.
-      const cnaes = isSeatingIndustrySegment(seg) ? [] : getCnaesForSegment(seg);
+      const cnaes = (isSeatingIndustrySegment(seg) || isToiletPaperIndustrySegment(seg)) ? [] : getCnaesForSegment(seg);
       // Pula CNAE search em multi-segment (4+) porque .or(cnae_secundaria.ilike.%XXX%)
       // em 35M linhas trava o Postgres e o abortSignal do supabase-js NÃO mata a query.
       const skipCnaeForMultiSeg = segments.length >= 4;
@@ -2825,7 +2828,7 @@ serve(async (req) => {
       }
 
       console.log(`📊 Segment "${seg}": ${bestResults.length} total results`);
-      return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment);
+      return bestResults.map((c: any) => ({ ...c, _segment: seg })).filter(passesSeatingIndustry).filter(passesToiletPaperIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment);
     }
 
     if (!usedCityNameScan) {
@@ -2917,7 +2920,7 @@ serve(async (req) => {
 
     const buildQuickLeads = (companies: any[]) => {
       // Remove lixo óbvio ANTES do cap, para não desperdiçar as 3k vagas
-      companies = deduplicateBars(companies.filter(passesZone).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment).filter(passesQuickNegative));
+      companies = deduplicateBars(companies.filter(passesZone).filter(passesSeatingIndustry).filter(passesToiletPaperIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment).filter(passesQuickNegative));
       // Cap input to avoid CPU time exceeded on transformation
       const capped = companies.length > 3_000 ? companies.slice(0, 3_000) : companies;
       // Quick phone filter
@@ -2989,7 +2992,7 @@ serve(async (req) => {
 
 
     // Segment-specific name qualification precedes dedup and every later fallback.
-    allCompanies = deduplicateBars(allCompanies.filter(passesZone).filter(passesSeatingIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment));
+    allCompanies = deduplicateBars(allCompanies.filter(passesZone).filter(passesSeatingIndustry).filter(passesToiletPaperIndustry).filter(passesBarSegment).filter(passesRepresentativeSegment));
 
     // ===== FILTER: valid phone required (check both telefone_1 and telefone_2) =====
     allCompanies = allCompanies.filter(c => isPhoneValid(c.telefone_1) || isPhoneValid(c.telefone_2));
@@ -3511,6 +3514,7 @@ serve(async (req) => {
         console.log(`⚠️ Distributor strict zeroed results — relaxing to indicator-only`);
         allCompanies = distSnapshot.filter(c => {
           if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
           if (c._viaCnae) return true;
           const seg = (c._segment || '').toLowerCase();
           if (!seg.includes('distribuidor') && !seg.includes('distribuidora')) return true;
@@ -3583,6 +3587,7 @@ serve(async (req) => {
       const indSnapshot = allCompanies;
       allCompanies = allCompanies.filter(c => {
         if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
         if (c._viaCnae) return true;
         const seg = (c._segment || '').toLowerCase();
         const isIndustrySeg = seg.includes('industria') || seg.includes('indústria') || seg.includes('fabrica') || seg.includes('fábrica');
@@ -3612,6 +3617,7 @@ serve(async (req) => {
         console.log(`⚠️ Industry strict zeroed results — relaxing to indicator-only`);
         allCompanies = indSnapshot.filter(c => {
           if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
           if (c._viaCnae) return true;
           const seg = (c._segment || '').toLowerCase();
           const isIndustrySeg = seg.includes('industria') || seg.includes('indústria') || seg.includes('fabrica') || seg.includes('fábrica');
@@ -3961,6 +3967,7 @@ serve(async (req) => {
         if (c._agroScored) return true;
         // Seating requires its product AND manufacturing name, even for CNAE candidates.
         if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
+          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperIndustry(c);
         // Results found via official CNAE code always pass relevance filter
         if (c._viaCnae) return true;
 

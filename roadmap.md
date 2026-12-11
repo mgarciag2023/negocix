@@ -1,5 +1,9 @@
 # Seating industry search
 
+## Toilet paper industry search
+- [ ] Add the dedicated segment with exact-product retrieval and manufacturing qualification across normal, city-scan and partial results.
+- [ ] Run regression tests, deploy search/monitoring functions and verify a real signed-in search contains only qualified manufacturers.
+
 ## Representatives in company search
 - [x] Add the segment with shared retrieval synonyms and strict name qualification in normal and partial responses.
 - [x] 35 regression tests passed; deployed search and monitoring; signed-in Caxias do Sul/RS search displayed 1,328 results, all name-qualified with valid phone format and within the selected city.
