@@ -3,7 +3,7 @@ import { resolveLitoralSul } from "../_shared/litoral-sul.ts";
 import { isSaoPauloCity, validSaoPauloZone, matchesSaoPauloZone } from '../_shared/sao-paulo-zones.ts';
 import { barSearchTerms, isBarSegment, matchesBarName, passesBarSegment, deduplicateBars } from "../_shared/bar-segment.ts";
 import { representativeSearchTerms, isRepresentativeSegment, matchesRepresentativeName, passesRepresentativeSegment } from "../_shared/representatives-segment.ts";
-import { toiletPaperIndustryTerms, isToiletPaperIndustrySegment, matchesToiletPaperBusiness, passesToiletPaperIndustry, verifiedToiletPaperCnpjs, hasValidToiletPaperPhone, getToiletPaperVerification } from "../_shared/toilet-paper-industry.ts";
+import { toiletPaperIndustryTerms, toiletPaperSupplierTerms, isToiletPaperSegment, isToiletPaperSupplierSegment, matchesToiletPaperSegment, passesToiletPaperIndustry, verifiedToiletPaperManufacturerCnpjs, verifiedToiletPaperSupplierCnpjs, hasValidToiletPaperPhone, getToiletPaperVerification } from "../_shared/toilet-paper-industry.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -608,6 +608,8 @@ function generateSearchTerms(segment: string): string[] {
     'indústrias de fertilizantes': ['industria de fertilizantes', 'indústria de fertilizantes', 'industrias de fertilizantes', 'indústrias de fertilizantes', 'fabrica de fertilizantes', 'fábrica de fertilizantes', 'fabricante de fertilizantes', 'producao de fertilizantes', 'produção de fertilizantes', 'industria de adubos', 'indústria de adubos', 'fabrica de adubos', 'fábrica de adubos', 'fertilizantes minerais', 'fertilizantes organicos', 'fertilizantes orgânicos', 'fertilizantes nitrogenados', 'fertilizantes fosfatados', 'fertilizantes potassicos', 'fertilizantes potássicos', 'fertilizantes npk', 'industria de npk', 'misturadora de fertilizantes', 'industria fertilizante agricola', 'indústria fertilizante agrícola', 'industria de corretivos', 'indústria de corretivos', 'industria de calcario agricola', 'indústria de calcário agrícola', 'producao de adubo organico', 'industria de fertilizantes especiais', 'industria de fertilizantes foliares', 'industria de inoculantes', 'industria de bioestimulantes'],
     'indústrias de papel higiênico': toiletPaperIndustryTerms,
     'industrias de papel higienico': toiletPaperIndustryTerms,
+    'fornecedores e distribuidores de papel higiênico': toiletPaperSupplierTerms,
+    'fornecedores e distribuidores de papel higienico': toiletPaperSupplierTerms,
     'indústrias de papel higiênico e descartáveis': ['industria de papel higienico', 'indústria de papel higiênico', 'fabrica de papel higienico', 'fábrica de papel higiênico', 'papel higienico', 'papel higiênico', 'industria de descartaveis', 'indústria de descartáveis', 'fabrica de descartaveis', 'fábrica de descartáveis', 'fabricante de papel higienico', 'fabricante de descartaveis', 'industria de guardanapos', 'fabrica de guardanapos', 'industria de papel toalha', 'indústria de papel toalha', 'fabrica de papel toalha', 'industria de lencos de papel', 'indústria de lenços de papel', 'industria de fraldas', 'indústria de fraldas', 'fabrica de fraldas', 'industria de absorventes', 'fabrica de absorventes', 'industria de copos descartaveis', 'indústria de copos descartáveis', 'industria de pratos descartaveis', 'industria de talheres descartaveis', 'industria de canudos descartaveis', 'industria de copos plasticos descartaveis', 'industria de embalagens descartaveis food service', 'industria de papel interfolha', 'industria de bobinas de papel toalha', 'industria de papel toalha institucional', 'industria de papel higienico institucional', 'industria tissue', 'indústria tissue', 'industria de papel sulfite', 'industria de papel kraft', 'fabrica de toucas descartaveis', 'fabrica de luvas descartaveis', 'industria de protetores descartaveis', 'industria de mascaras descartaveis', 'indústria de máscaras descartáveis'],
     'indústrias de mineração': ['industria de mineracao', 'indústria de mineração', 'mineradora', 'mineradoras', 'empresa de mineracao', 'empresa de mineração', 'exploracao mineral', 'exploração mineral', 'extracao mineral', 'extração mineral', 'mineracao de ferro', 'mineração de ferro', 'mineracao de ouro', 'mineração de ouro', 'mineracao de cobre', 'mineracao de bauxita', 'mineracao de niobio', 'mineração de nióbio', 'mineracao de manganes', 'mineração de manganês', 'mineracao de zinco', 'mineracao de niquel', 'mineracao de prata', 'mineracao de calcario', 'mineração de calcário', 'mineracao de cromo', 'beneficiamento mineral', 'industria mineral', 'indústria mineral', 'industria extrativa mineral', 'indústria extrativa mineral', 'garimpo', 'pedreira', 'pedreiras', 'britador', 'britadores', 'britagem', 'industria de britagem', 'indústria de britagem', 'industria de areia', 'indústria de areia', 'extracao de areia', 'extracao de cascalho', 'industria de minerios', 'indústria de minérios', 'beneficiadora de minerios', 'industria de processamento mineral', 'industria de pelotizacao', 'pelotizacao de ferro', 'industria de fundicao mineral', 'lavra mineral', 'planta de beneficiamento mineral', 'industria de granitos e pedras', 'industria de calcario', 'indústria de calcário', 'mineradora de carvão'],
     'indústrias sucroalcooleiras': ['industria sucroalcooleira', 'indústria sucroalcooleira', 'industrias sucroalcooleiras', 'indústrias sucroalcooleiras', 'usina de acucar', 'usina de açúcar', 'usina sucroalcooleira', 'usinas sucroalcooleiras', 'usina de etanol', 'usina de alcool', 'usina de álcool', 'industria de etanol', 'indústria de etanol', 'industria de acucar', 'indústria de açúcar', 'industria de cana', 'indústria de cana', 'agroindustria sucroalcooleira', 'agroindústria sucroalcooleira', 'industria sucroenergetica', 'indústria sucroenergética', 'usina de bioetanol', 'usina de cogeracao', 'usina de cogeração', 'industria de melaco', 'industria de melaço', 'industria de bagaco de cana', 'indústria de bagaço de cana', 'destilaria de etanol', 'destilaria de alcool', 'destilaria de álcool', 'industria canavieira', 'indústria canavieira', 'beneficiamento de cana', 'industria de derivados da cana', 'industria de leveduras', 'industria de vinhaca', 'indústria de vinhaça', 'usina cogeradora', 'industria de biomassa de cana', 'complexo sucroalcooleiro', 'grupo sucroalcooleiro', 'industria sucro-alcooleira', 'industria de acucar refinado', 'industria de acucar cristal', 'industria de acucar mascavo industrial', 'industria de acucar demerara', 'industria de etanol hidratado', 'industria de etanol anidro'],
@@ -2166,7 +2168,7 @@ serve(async (req) => {
       const seenC = new Set<string>();
       const dedup = filtered.filter((c: any) => { if (!c.cnpj) return true; if (seenC.has(c.cnpj)) return false; seenC.add(c.cnpj); return true; });
       const leads = dedup.map((c: any, index: number) => {
-        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperIndustrySegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
+        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperSegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
         const pv = validatePhone(phone1);
         const nfRaw = (c.nome_fantasia || '').trim();
         const rawName = !nfRaw ? (c.razao_social || 'Empresa') : nfRaw;
@@ -2384,7 +2386,7 @@ serve(async (req) => {
           const nameText = normalizeTerm([c.nome_fantasia, c.razao_social].filter(Boolean).join(' '));
           if (!nameText) continue;
           const hit = segmentTerms.find(({ segment: candidateSegment, terms }: { segment: string; terms: string[] }) =>
-            (isBarSegment(candidateSegment) ? matchesBarName(c) : terms.some(t => nameText.includes(t))) && (!isSeatingIndustrySegment(candidateSegment) || matchesSeatingIndustryName(c)) && (!isToiletPaperIndustrySegment(candidateSegment) || matchesToiletPaperBusiness(c)));
+            (isBarSegment(candidateSegment) ? matchesBarName(c) : terms.some(t => nameText.includes(t))) && (!isSeatingIndustrySegment(candidateSegment) || matchesSeatingIndustryName(c)) && (!isToiletPaperSegment(candidateSegment) || matchesToiletPaperSegment(c)));
           if (!hit) continue;
           seenIds.add(c.id);
           matched.push({ ...c, _segment: hit.segment });
@@ -2719,7 +2721,7 @@ serve(async (req) => {
       // ===== CNAE-BASED SEARCH (paralelo ao tsquery) =====
       // Para nichos onde o nome da empresa não contém a palavra-chave (ex: DAJU LTDA),
       // buscamos diretamente por CNAEs oficiais. Esses resultados pulam o filtro de relevância.
-      const cnaes = (isSeatingIndustrySegment(seg) || isToiletPaperIndustrySegment(seg)) ? [] : getCnaesForSegment(seg);
+      const cnaes = (isSeatingIndustrySegment(seg) || isToiletPaperSegment(seg)) ? [] : getCnaesForSegment(seg);
       // Pula CNAE search em multi-segment (4+) porque .or(cnae_secundaria.ilike.%XXX%)
       // em 35M linhas trava o Postgres e o abortSignal do supabase-js NÃO mata a query.
       const skipCnaeForMultiSeg = segments.length >= 4;
@@ -2856,15 +2858,15 @@ serve(async (req) => {
       }
     }
 
-    // Reviewed manufacturers are fetched by indexed CNPJ, so brand-name factories
-    // are included without a broad CNAE scan or accepting lookalike companies.
-    const toiletPaperSegment = segments.find((s: string) => isToiletPaperIndustrySegment(s));
-    if (toiletPaperSegment) {
+    // Reviewed CNPJs are fetched directly; each category uses its own registry so
+    // suppliers and distributors can never leak into manufacturer-only results.
+    const toiletPaperSegments = segments.filter((s: string) => isToiletPaperSegment(s));
+    for (const toiletPaperSegment of toiletPaperSegments) {
       try {
         let verifiedQuery = adminClient
           .from('companies')
           .select('*')
-          .in('cnpj', verifiedToiletPaperCnpjs)
+          .in('cnpj', isToiletPaperSupplierSegment(toiletPaperSegment) ? verifiedToiletPaperSupplierCnpjs : verifiedToiletPaperManufacturerCnpjs)
           .eq('situacao_cadastral', 'ATIVA');
         if (state) verifiedQuery = verifiedQuery.eq('estado', state);
         if (metroCities && metroCities.length > 0) verifiedQuery = verifiedQuery.in('cidade', metroCities);
@@ -2880,9 +2882,9 @@ serve(async (req) => {
           for (const company of verifiedCompanies || []) {
             if (seenCompanyIds.has(company.id)) continue;
             seenCompanyIds.add(company.id);
-            allCompanies.push({ ...company, _segment: toiletPaperSegment, _toiletPaperVerified: true, _verifiedDisplayName: getToiletPaperVerification(company)?.company });
+            allCompanies.push({ ...company, _segment: toiletPaperSegment, _toiletPaperVerified: true, _toiletPaperReviewedAs: isToiletPaperSupplierSegment(toiletPaperSegment) ? 'supplier' : 'manufacturer', _verifiedDisplayName: getToiletPaperVerification(company)?.company });
           }
-          console.log(`🧻 Verified toilet-paper manufacturers added: ${verifiedCompanies?.length || 0}`);
+          console.log(`🧻 Verified toilet-paper companies added: ${verifiedCompanies?.length || 0}`);
         }
       } catch (error) {
         console.warn('⚠️ Verified toilet-paper lookup failed:', (error as Error).message);
@@ -2963,7 +2965,7 @@ serve(async (req) => {
       filtered = filtered.filter(c => { if (!c.cnpj) return true; if (seen.has(c.cnpj)) return false; seen.add(c.cnpj); return true; });
       // Transform to lead format
       return filtered.map((c: any, index: number) => {
-        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperIndustrySegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
+        const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperSegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
         const phoneValidation = validatePhone(phone1);
         const nfRaw = (c.nome_fantasia || '').trim();
         const isWeirdName = !nfRaw || /^\*+$/.test(nfRaw) || /^[^a-zA-Z0-9À-ÿ\s]{2,}/.test(nfRaw) || !/[a-zA-ZÀ-ÿ]{2,}/.test(nfRaw);
@@ -3547,7 +3549,7 @@ serve(async (req) => {
         console.log(`⚠️ Distributor strict zeroed results — relaxing to indicator-only`);
         allCompanies = distSnapshot.filter(c => {
           if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
+          if (isToiletPaperSegment(c._segment || '')) return matchesToiletPaperSegment(c);
           if (c._viaCnae) return true;
           const seg = (c._segment || '').toLowerCase();
           if (!seg.includes('distribuidor') && !seg.includes('distribuidora')) return true;
@@ -3620,7 +3622,7 @@ serve(async (req) => {
       const indSnapshot = allCompanies;
       allCompanies = allCompanies.filter(c => {
         if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
+          if (isToiletPaperSegment(c._segment || '')) return matchesToiletPaperSegment(c);
         if (c._viaCnae) return true;
         const seg = (c._segment || '').toLowerCase();
         const isIndustrySeg = seg.includes('industria') || seg.includes('indústria') || seg.includes('fabrica') || seg.includes('fábrica');
@@ -3650,7 +3652,7 @@ serve(async (req) => {
         console.log(`⚠️ Industry strict zeroed results — relaxing to indicator-only`);
         allCompanies = indSnapshot.filter(c => {
           if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
+          if (isToiletPaperSegment(c._segment || '')) return matchesToiletPaperSegment(c);
           if (c._viaCnae) return true;
           const seg = (c._segment || '').toLowerCase();
           const isIndustrySeg = seg.includes('industria') || seg.includes('indústria') || seg.includes('fabrica') || seg.includes('fábrica');
@@ -3967,6 +3969,7 @@ serve(async (req) => {
       if (isDistributorSegment) {
         const beforeDistFilter = allCompanies.length;
         allCompanies = allCompanies.filter(c => {
+          if (isToiletPaperSegment(c._segment || '')) return matchesToiletPaperSegment(c);
           if (c._viaCnae) return true;
           const seg = (c._segment || '').trim().toLowerCase();
           if (!seg.includes('distribuid')) return true;
@@ -4000,7 +4003,7 @@ serve(async (req) => {
         if (c._agroScored) return true;
         // Seating requires its product AND manufacturing name, even for CNAE candidates.
         if (isSeatingIndustrySegment(c._segment || '')) return matchesSeatingIndustryName(c);
-          if (isToiletPaperIndustrySegment(c._segment || '')) return matchesToiletPaperBusiness(c);
+          if (isToiletPaperSegment(c._segment || '')) return matchesToiletPaperSegment(c);
         // Results found via official CNAE code always pass relevance filter
         if (c._viaCnae) return true;
 
@@ -4064,7 +4067,7 @@ serve(async (req) => {
     });
 
     let leads = allCompanies.map((c: any, index: number) => {
-      const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperIndustrySegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
+      const phone1 = (isSeatingIndustrySegment(c._segment || '') ? hasValidSeatingPhone(c.telefone_1) : isToiletPaperSegment(c._segment || '') ? hasValidToiletPaperPhone(c.telefone_1) : isPhoneValid(c.telefone_1)) ? c.telefone_1 : (c.telefone_2 || '');
       const phoneValidation = validatePhone(phone1);
       // Format name: use razao_social if nome_fantasia is weird, too short, or too generic
       const nfRaw = (c.nome_fantasia || '').trim();

@@ -13,13 +13,17 @@ export const toiletPaperIndustryTerms = Array.from(new Set([
   'conversora de papel higienico', 'conversora de papel higiênico',
   'beneficiamento de papel higienico',
   'papel higienico institucional', 'papel higiênico institucional',
+  'bobina de papel higienico', 'bobinas de papel higienico',
+]));
+
+export const toiletPaperSupplierTerms = Array.from(new Set([
+  'papel higienico', 'papel higiênico', 'papeis higienicos', 'papéis higiênicos',
   'fornecedor de papel higienico', 'fornecedora de papel higienico',
   'fornecedores de papel higienico', 'fornecimento de papel higienico',
   'distribuidor de papel higienico', 'distribuidora de papel higienico',
   'distribuidores de papel higienico', 'distribuidoras de papel higienico',
   'atacadista de papel higienico', 'papel higienico atacado',
   'revenda de papel higienico', 'revendedor de papel higienico',
-  'bobina de papel higienico', 'bobinas de papel higienico',
 ]));
 
 export type VerifiedToiletPaperManufacturer = {
@@ -118,9 +122,12 @@ export const verifiedToiletPaperSuppliers: VerifiedToiletPaperSupplier[] = [
   { cnpj: '07.072.095/0001-06', company: 'JL Doro', state: 'RS', evidence: 'Distribuidora de Passo Fundo com papel higiênico rolão no catálogo.', source: 'https://www.jldoro.com.br/produtos/441/papel-higienico-rolao' },
 ];
 
-export const verifiedToiletPaperCnpjs = [...verifiedToiletPaperManufacturers, ...verifiedToiletPaperSuppliers].map(item => item.cnpj);
+export const verifiedToiletPaperManufacturerCnpjs = verifiedToiletPaperManufacturers.map(item => item.cnpj);
+export const verifiedToiletPaperSupplierCnpjs = verifiedToiletPaperSuppliers.map(item => item.cnpj);
+export const verifiedToiletPaperCnpjs = [...verifiedToiletPaperManufacturerCnpjs, ...verifiedToiletPaperSupplierCnpjs];
 
 const verifiedManufacturerByDigits = new Map(verifiedToiletPaperManufacturers.map(item => [item.cnpj.replace(/\D/g, ''), item]));
+const verifiedSupplierByDigits = new Map(verifiedToiletPaperSuppliers.map(item => [item.cnpj.replace(/\D/g, ''), item]));
 const verifiedByDigits = new Map([...verifiedToiletPaperManufacturers, ...verifiedToiletPaperSuppliers].map(item => [item.cnpj.replace(/\D/g, ''), item]));
 
 const normalize = (value: string) => value.normalize('NFD')
@@ -137,6 +144,8 @@ const hygienePaperManufacturingCnaes = new Set(['1742700', '1742799']);
 
 type ToiletPaperCompany = {
   _segment?: string;
+  _toiletPaperReviewedAs?: 'manufacturer' | 'supplier';
+  _verifiedDisplayName?: string;
   nome_fantasia?: string | null;
   razao_social?: string | null;
   cnae_principal?: string | null;
@@ -145,6 +154,14 @@ type ToiletPaperCompany = {
 
 export function isToiletPaperIndustrySegment(segment: string): boolean {
   return normalize(segment) === 'industrias de papel higienico';
+}
+
+export function isToiletPaperSupplierSegment(segment: string): boolean {
+  return normalize(segment) === 'fornecedores e distribuidores de papel higienico';
+}
+
+export function isToiletPaperSegment(segment: string): boolean {
+  return isToiletPaperIndustrySegment(segment) || isToiletPaperSupplierSegment(segment);
 }
 
 export function hasToiletPaperProductName(company: ToiletPaperCompany): boolean {
@@ -176,10 +193,27 @@ export function matchesToiletPaperIndustry(company: ToiletPaperCompany): boolean
   return hygienePaperManufacturingCnaes.has(cnae);
 }
 
+export function matchesToiletPaperSupplier(company: ToiletPaperCompany): boolean {
+  return verifiedSupplierByDigits.has(String(company.cnpj || '').replace(/\D/g, '')) || matchesToiletPaperSupplierName(company);
+}
+
 // Manufacturers, suppliers and distributors share exact-product qualification;
 // a generic hygiene or paper CNAE never qualifies an unreviewed company alone.
 export function matchesToiletPaperBusiness(company: ToiletPaperCompany): boolean {
-  return Boolean(getToiletPaperVerification(company)) || matchesToiletPaperIndustry(company) || matchesToiletPaperSupplierName(company);
+  return matchesToiletPaperIndustry(company) || matchesToiletPaperSupplier(company);
+}
+
+export function matchesToiletPaperSegment(company: ToiletPaperCompany): boolean {
+  // Direct registry results carry a reviewed display name through later transforms;
+  // their category-specific CNPJ list was already enforced before this marker existed.
+  if (isToiletPaperSegment(company._segment || '') && company._verifiedDisplayName) return true;
+  if (isToiletPaperIndustrySegment(company._segment || '')) {
+    return company._toiletPaperReviewedAs === 'manufacturer' || matchesToiletPaperIndustry(company);
+  }
+  if (isToiletPaperSupplierSegment(company._segment || '')) {
+    return company._toiletPaperReviewedAs === 'supplier' || matchesToiletPaperSupplier(company);
+  }
+  return true;
 }
 
 export function hasValidToiletPaperPhone(phone: string | null | undefined): boolean {
@@ -190,6 +224,6 @@ export function hasValidToiletPaperPhone(phone: string | null | undefined): bool
 }
 
 export function passesToiletPaperIndustry(company: ToiletPaperCompany & { telefone_1?: string | null; telefone_2?: string | null }): boolean {
-  return !isToiletPaperIndustrySegment(company._segment || '') || (matchesToiletPaperBusiness(company) &&
+  return !isToiletPaperSegment(company._segment || '') || (matchesToiletPaperSegment(company) &&
     (hasValidToiletPaperPhone(company.telefone_1) || hasValidToiletPaperPhone(company.telefone_2)));
 }

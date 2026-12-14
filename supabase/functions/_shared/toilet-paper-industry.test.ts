@@ -2,12 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import {
   hasToiletPaperProductName,
   isToiletPaperIndustrySegment,
+  isToiletPaperSupplierSegment,
+  matchesToiletPaperSegment,
   matchesToiletPaperIndustry,
   matchesToiletPaperBusiness,
   matchesToiletPaperSupplierName,
   matchesToiletPaperIndustryName,
   passesToiletPaperIndustry,
   toiletPaperIndustryTerms,
+  toiletPaperSupplierTerms,
   getToiletPaperVerification,
   hasValidToiletPaperPhone,
   verifiedToiletPaperManufacturers,
@@ -20,6 +23,17 @@ describe('Indústrias de Papel Higiênico', () => {
     expect(isToiletPaperIndustrySegment('Indústrias de Papel Higiênico')).toBe(true);
     expect(isToiletPaperIndustrySegment('industrias de papel higienico')).toBe(true);
     expect(isToiletPaperIndustrySegment('Indústrias de Papel Higiênico e Descartáveis')).toBe(false);
+    expect(isToiletPaperSupplierSegment('Fornecedores e Distribuidores de Papel Higiênico')).toBe(true);
+    expect(isToiletPaperSupplierSegment('Indústrias de Papel Higiênico')).toBe(false);
+  });
+
+  test('never admits suppliers or distributors in the manufacturers category', () => {
+    const distributor = { _segment: 'Indústrias de Papel Higiênico', razao_social: '58.993.543 ANDRE JARDEL DE PAULA', cnpj: '58.993.543/0001-37', telefone_1: '(51) 99999-9999' };
+    expect(matchesToiletPaperSegment(distributor)).toBe(false);
+    expect(passesToiletPaperIndustry(distributor)).toBe(false);
+    expect(matchesToiletPaperSegment({ ...distributor, _segment: 'Fornecedores e Distribuidores de Papel Higiênico' })).toBe(true);
+    expect(matchesToiletPaperSegment({ ...distributor, _toiletPaperReviewedAs: 'supplier' as const })).toBe(false);
+    expect(matchesToiletPaperSegment({ ...distributor, _segment: 'Fornecedores e Distribuidores de Papel Higiênico', _toiletPaperReviewedAs: 'supplier' as const })).toBe(true);
   });
 
   test('accepts explicit toilet-paper manufacturers', () => {
@@ -93,9 +107,11 @@ describe('Indústrias de Papel Higiênico', () => {
     expect(toiletPaperIndustryTerms).toContain('papel higienico');
     expect(toiletPaperIndustryTerms).toContain('papéis higiênicos');
     expect(toiletPaperIndustryTerms).toContain('conversora de papel higienico');
-    expect(toiletPaperIndustryTerms).toContain('fornecedor de papel higienico');
-    expect(toiletPaperIndustryTerms).toContain('distribuidora de papel higienico');
-    expect(toiletPaperIndustryTerms).toContain('papel higienico atacado');
+    expect(toiletPaperIndustryTerms).not.toContain('fornecedor de papel higienico');
+    expect(toiletPaperIndustryTerms).not.toContain('distribuidora de papel higienico');
+    expect(toiletPaperSupplierTerms).toContain('fornecedor de papel higienico');
+    expect(toiletPaperSupplierTerms).toContain('distribuidora de papel higienico');
+    expect(toiletPaperSupplierTerms).toContain('papel higienico atacado');
     expect(toiletPaperIndustryTerms).not.toContain('papel');
     expect(toiletPaperIndustryTerms).not.toContain('higiene');
     expect(toiletPaperIndustryTerms).not.toContain('tissue');

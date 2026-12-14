@@ -1,6 +1,8 @@
 # Seating industry search
 
 ## Toilet paper industry search
+- [x] Separated manufacturers from suppliers/distributors, with strict manufacturer-only qualification in every result path and a dedicated supplier category.
+- [x] 77 regressions passed; deployed and verified real searches: PR 12, SC 12 and RS 19 reviewed manufacturers, all active with valid phones and no suppliers, plus 7 reviewed RS suppliers in the separate category; no browser errors.
 - [x] Included exact-product suppliers and distributors alongside manufacturers in every search path, with 20 individually sourced CNPJs and strict phone/relevance validation.
 - [x] 71 regressions passed; deployed and verified real searches: PR 18 (12 manufacturers + 6 suppliers), SC 19 (12 + 7), RS 26 (19 + 7), totaling 63 reviewed active companies with valid phones and no browser errors.
 - [x] Add the dedicated segment with exact-product retrieval and manufacturing qualification across normal, city-scan and partial results.
